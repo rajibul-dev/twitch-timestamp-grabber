@@ -52,15 +52,17 @@ while (true)
 
   string timestampText = FormatTimestamp(check.Timestamp!.Value);
 
-  string toCopy = check.VodId == ""
+  string vodLink = check.VodId == "" ? "" : BuildVodLink(check.VodId, timestamp);
+
+  string toCopy = vodLink == ""
       ? $"{timestampText} from today's stream"
-      : $"{BuildVodLink(check.VodId, timestamp)} ({timestampText}) from today's stream";
+      : $"{vodLink} ({timestampText}) from today's stream";
 
   grabbedCount++;
 
   Console.WriteLine(CopyToClipboard(toCopy)
-    ? $"{grabbedCount}) LINK GRABBED (Ctrl+V to paste anywhere): {toCopy}"
-    : $"{grabbedCount}) FAILED TO COPY... But link: {toCopy}");
+    ? $"{grabbedCount}) TIMESTAMP GRABBED (Ctrl+V to paste anywhere): {vodLink} <-> {timestampText}"
+    : $"{grabbedCount}) FAILED TO COPY... Desired text: {toCopy}");
 
   Console.WriteLine("Press any key except Q to copy the next timestamp.");
 }
