@@ -5,6 +5,7 @@ using System.Text.Json;
 
 const string ChannelName = "miavoiceteacher";
 // const string ChannelName = "TheMainManSWE";
+// const string ChannelName = "Jinnytty";
 
 // LoadEnv();
 
@@ -47,12 +48,19 @@ while (true)
     continue;
   }
 
-  string timestamp = FormatTimestamp(check.Timestamp!.Value);
+  TimeSpan timestamp = check.Timestamp!.Value;
+
+  string timestampText = FormatTimestamp(check.Timestamp!.Value);
+
+  string toCopy = check.VodId == ""
+      ? $"{timestampText} from today's stream"
+      : $"{BuildVodLink(check.VodId, timestamp)} ({timestampText}) from today's stream";
+
   grabbedCount++;
 
-  Console.WriteLine(CopyToClipboard($"{timestamp} from today's stream")
-      ? $"{grabbedCount}) TIMESTAMP GRABBED (Ctrl+V to paste anywhere): {timestamp} from today's stream"
-      : $"{grabbedCount}) FAILED TO COPY... But timestamp: {timestamp}");
+  Console.WriteLine(CopyToClipboard(toCopy)
+    ? $"{grabbedCount}) LINK GRABBED (Ctrl+V to paste anywhere): {toCopy}"
+    : $"{grabbedCount}) FAILED TO COPY... But link: {toCopy}");
 
   Console.WriteLine("Press any key except Q to copy the next timestamp.");
 }
@@ -89,7 +97,7 @@ async Task<StreamCheck> CheckStreamAsync(HttpClient client, TwitchAccessTokenPro
 
         if (retryResponse.IsSuccessStatusCode)
         {
-          return await ReadStreamCheckAsync(retryResponse);
+          return await ReadStreamCheckAsync(client, retryResponse);
         }
 
         return StreamCheck.Error(GetTwitchErrorMessage(retryResponse));
@@ -98,7 +106,7 @@ async Task<StreamCheck> CheckStreamAsync(HttpClient client, TwitchAccessTokenPro
       return StreamCheck.Error(GetTwitchErrorMessage(response));
     }
 
-    return await ReadStreamCheckAsync(response);
+    return await ReadStreamCheckAsync(client, response);
   }
   catch (HttpRequestException error)
   {
@@ -118,7 +126,9 @@ async Task<StreamCheck> CheckStreamAsync(HttpClient client, TwitchAccessTokenPro
   }
 }
 
-static async Task<StreamCheck> ReadStreamCheckAsync(HttpResponseMessage response)
+static async Task<StreamCheck> ReadStreamCheckAsync(
+    HttpClient client,
+    HttpResponseMessage response)
 {
   using Stream stream = await response.Content.ReadAsStreamAsync();
   using JsonDocument json = await JsonDocument.ParseAsync(stream);
@@ -140,7 +150,55 @@ static async Task<StreamCheck> ReadStreamCheckAsync(HttpResponseMessage response
     return StreamCheck.Error("Twitch did not include the stream start time.");
   }
 
-  return StreamCheck.Live(DateTimeOffset.UtcNow - startedAt);
+  if (!data[0].TryGetProperty("user_id", out JsonElement userIdJson))
+  {
+    return StreamCheck.Error("Twitch did not include the user ID.");
+  }
+
+  string? userId = userIdJson.GetString();
+
+  if (string.IsNullOrWhiteSpace(userId))
+  {
+    return StreamCheck.Error("Twitch user ID was empty.");
+  }
+
+  string vodId = await GetLatestVodIdAsync(client, userId);
+
+  return StreamCheck.Live(
+      DateTimeOffset.UtcNow - startedAt,
+      userId,
+      vodId
+  );
+}
+
+static async Task<string> GetLatestVodIdAsync(HttpClient client, string userId)
+{
+  string url =
+      $"https://api.twitch.tv/helix/videos?user_id={userId}&type=archive&first=1";
+
+  using HttpResponseMessage response = await client.GetAsync(url);
+
+  if (!response.IsSuccessStatusCode)
+  {
+    return "";
+  }
+
+  using Stream stream = await response.Content.ReadAsStreamAsync();
+  using JsonDocument json = await JsonDocument.ParseAsync(stream);
+
+  if (!json.RootElement.TryGetProperty("data", out JsonElement data) ||
+      data.ValueKind != JsonValueKind.Array ||
+      data.GetArrayLength() == 0)
+  {
+    return "";
+  }
+
+  if (!data[0].TryGetProperty("id", out JsonElement vodIdJson))
+  {
+    return "";
+  }
+
+  return vodIdJson.GetString() ?? "";
 }
 
 static string GetTwitchErrorMessage(HttpResponseMessage response)
@@ -199,6 +257,14 @@ static string FormatTimestamp(TimeSpan value)
   return hours > 0
       ? $"{hours}:{value.Minutes:00}:{value.Seconds:00}"
       : $"{value.Minutes:00}:{value.Seconds:00}";
+}
+
+static string BuildVodLink(string vodId, TimeSpan timestamp)
+{
+  int hours = (int)timestamp.TotalHours;
+
+  return
+      $"https://www.twitch.tv/videos/{vodId}?t={hours}h{timestamp.Minutes}m{timestamp.Seconds}s";
 }
 
 static bool CopyToClipboard(string text)
@@ -262,11 +328,22 @@ enum StreamStatus
   Error
 }
 
-sealed record StreamCheck(StreamStatus Status, TimeSpan? Timestamp = null, string Message = "")
+sealed record StreamCheck(
+    StreamStatus Status,
+    TimeSpan? Timestamp = null,
+    string Message = "",
+    string UserId = "",
+    string VodId = ""
+)
 {
-  public static StreamCheck Live(TimeSpan timestamp) => new(StreamStatus.Live, timestamp);
-  public static StreamCheck Offline() => new(StreamStatus.Offline);
-  public static StreamCheck Error(string message) => new(StreamStatus.Error, null, message);
+  public static StreamCheck Live(TimeSpan timestamp, string userId, string vodId)
+      => new(StreamStatus.Live, timestamp, "", userId, vodId);
+
+  public static StreamCheck Offline()
+      => new(StreamStatus.Offline);
+
+  public static StreamCheck Error(string message)
+      => new(StreamStatus.Error, null, message);
 }
 
 sealed class TwitchAccessTokenProvider
@@ -372,3 +449,4 @@ sealed record TokenRefreshResult(bool Success, string Message = "")
   public static TokenRefreshResult Ok() => new(true);
   public static TokenRefreshResult Error(string message) => new(false, message);
 }
+
