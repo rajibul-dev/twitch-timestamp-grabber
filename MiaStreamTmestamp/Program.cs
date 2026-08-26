@@ -3,9 +3,9 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
 
-const string ChannelName = "miavoiceteacher";
+// const string ChannelName = "miavoiceteacher";
 // const string ChannelName = "TheMainManSWE";
-// const string ChannelName = "Jinnytty";
+const string ChannelName = "Jinnytty";
 
 // LoadEnv();
 
@@ -550,29 +550,34 @@ static string BuildVodLink(
 
 static bool CopyToClipboard(string text)
 {
-  try
-  {
-    using Process process =
-        Process.Start(
-            new ProcessStartInfo
-            {
-              FileName = "clip.exe",
-              RedirectStandardInput = true,
-              UseShellExecute = false,
-              CreateNoWindow = true
-            }
-        )!;
+    try
+    {
+        string command =
+            OperatingSystem.IsWindows()
+                ? "clip.exe"
+                : "wl-copy";
 
-    process.StandardInput.Write(text);
-    process.StandardInput.Close();
-    process.WaitForExit();
+        using Process process =
+            Process.Start(
+                new ProcessStartInfo
+                {
+                    FileName = command,
+                    RedirectStandardInput = true,
+                    UseShellExecute = false,
+                    CreateNoWindow = true
+                }
+            )!;
 
-    return process.ExitCode == 0;
-  }
-  catch
-  {
-    return false;
-  }
+        process.StandardInput.Write(text);
+        process.StandardInput.Close();
+        process.WaitForExit();
+
+        return process.ExitCode == 0;
+    }
+    catch
+    {
+        return false;
+    }
 }
 
 // static void LoadEnv()
