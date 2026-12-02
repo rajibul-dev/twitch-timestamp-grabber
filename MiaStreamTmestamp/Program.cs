@@ -2,16 +2,22 @@ using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
+using DotNetEnv;
 
-// const string ChannelName = "miavoiceteacher";
-// const string ChannelName = "TheMainManSWE";
-const string ChannelName = "Jinnytty";
+Env.Load();
 
-// LoadEnv();
+// target twitch channel to monitor
+string ChannelName = Environment.GetEnvironmentVariable("TWITCH_CHANNEL_NAME") ?? "miavoiceteacher";
 
-string clientId = "rb09t7vr41sct50wqbfvi9by5gpeo6"; // Environment.GetEnvironmentVariable("TWITCH_CLIENT_ID") ?? "";
-string clientSecret = "ih2870hbzq43n5lk3c8bwwdkcruldb"; // Environment.GetEnvironmentVariable("TWITCH_CLIENT_SECRET") ?? "";
-string initialAccessToken = "5xou24ao69o23iqn7s9v9qum15cdhc"; // Environment.GetEnvironmentVariable("TWITCH_ACCESS_TOKEN ") ?? "";
+// Candidate channels:
+// miavoiceteacher
+// TheMainManSWE
+// jinnytty
+// MissMikkaa
+
+string clientId = Environment.GetEnvironmentVariable("TWITCH_CLIENT_ID") ?? "";
+string clientSecret = Environment.GetEnvironmentVariable("TWITCH_CLIENT_SECRET") ?? "";
+string initialAccessToken = Environment.GetEnvironmentVariable("TWITCH_ACCESS_TOKEN ") ?? "";
 
 if (clientId == "" || clientSecret == "")
 {
@@ -479,7 +485,7 @@ static string GetTwitchErrorMessage(
   };
 }
 
-static void PrintStatus(StreamCheck check)
+void PrintStatus(StreamCheck check)
 {
   Console.ForegroundColor = check.Status switch
   {
@@ -579,39 +585,6 @@ static bool CopyToClipboard(string text)
         return false;
     }
 }
-
-// static void LoadEnv()
-// {
-//   string envPath = Path.Combine(
-//       AppContext.BaseDirectory,
-//       ".env"
-//   );
-
-//   if (!File.Exists(envPath))
-//   {
-//     return;
-//   }
-
-//   foreach (string line in File.ReadAllLines(envPath))
-//   {
-//     string trimmed = line.Trim();
-
-//     if (trimmed == "" || trimmed.StartsWith('#'))
-//     {
-//       continue;
-//     }
-
-//     string[] parts = trimmed.Split('=', 2);
-
-//     if (parts.Length == 2)
-//     {
-//       Environment.SetEnvironmentVariable(
-//           parts[0].Trim(),
-//           parts[1].Trim().Trim('"')
-//       );
-//     }
-//   }
-// }
 
 enum StreamStatus
 {
