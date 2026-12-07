@@ -2,7 +2,7 @@
 
 A tool that helps you get a twitch live stream's timestamp of the current moment. It grabs the VOD link (with the `t` parameter with the timestamp).
 
-Watch a demonstration video of the tool and read case study of the tool at [My Website - Twitch Timestamp Grabber](https://rajidev.com/projects/twitch-timestamp-grabber)
+Watch a **demonstration video** of the tool and read **case study of the tool** at [My Website - Twitch Timestamp Grabber](https://rajidev.com/projects/twitch-timestamp-grabber)
 
 ## Run locally
 
@@ -40,4 +40,4 @@ dotnet run -e TWITCH_CHANNEL_NAME=channel_name
 
 ## Usage
 
-After running the project, as a terminal based application, it'll wait for you to press any key to grab the current timestamp of the live stream. It will copy the VOD link with the timestamp to your clipboard and also print it in the terminal. Paste that whereever you want for your needs.
+After running the project, as a terminal based application, it'll wait for you to **press any key** to grab the current timestamp of the live stream. It will then **copy the VOD link** with the timestamp to your **clipboard** and also print it in the terminal. Paste that whereever you want for your needs.
