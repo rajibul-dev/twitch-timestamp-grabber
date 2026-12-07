@@ -17,7 +17,7 @@ string ChannelName = Environment.GetEnvironmentVariable("TWITCH_CHANNEL_NAME") ?
 
 string clientId = Environment.GetEnvironmentVariable("TWITCH_CLIENT_ID") ?? "";
 string clientSecret = Environment.GetEnvironmentVariable("TWITCH_CLIENT_SECRET") ?? "";
-string initialAccessToken = Environment.GetEnvironmentVariable("TWITCH_ACCESS_TOKEN ") ?? "";
+string initialAccessToken = Environment.GetEnvironmentVariable("TWITCH_ACCESS_TOKEN") ?? "";
 
 if (clientId == "" || clientSecret == "")
 {
