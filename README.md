@@ -15,13 +15,13 @@ Watch a **demonstration video** of the tool and read **case study of the tool** 
 1. Clone the project
 
 ```bash
-git clone https://github.com/rajibul-dev/winning-habits.git
+git clone https://github.com/rajibul-dev/twitch-timestamp-grabber.git
 ```
 
 2. Navigate to the project directory
 
 ```bash
-cd twitch-stream-timestamp-grabber/TwitchTimestampGrabber
+cd twitch-timestamp-grabber/TwitchTimestampGrabber
 ```
 
 3. Create a `.env` file in the `/TwitchTimestampGrabber` directory and add your Twitch API credentials. Create your Twitch App from the [Twitch Developer Portal](https://dev.twitch.tv/console/apps). Follow the variables in the `.env.example` file and fill them in on your `.env` file. (You can add the target channel name in the `.env` file as well.)
